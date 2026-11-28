@@ -1,0 +1,77 @@
+Fischer – Unified Information Management & Visual Knowledge Mapping Platform
+- Fischer is an information management platform that allows users to store and organize notes, descriptions, documents, images, and folders in one place. 
+  It provides normal search functionality and an interactive visual map that automatically groups related information using keyword matching and description 
+
+
+                 ┌────────────────────────┐
+                 │          User          │
+                 │     Register / Login   │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │    Fischer Dashboard  │
+                 └────────────┬───────────┘
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+      ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+      │ Add & Manage │ │ Normal       │ │ Visual       │
+      │ Information  │ │ Search       │ │ Knowledge Map│
+      └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
+             │                │                │
+             ▼                ▼                ▼
+      ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+      │ Notes, Files,│ │ Search by    │ │ Keyword &    │
+      │ Images,      │ │ Title,       │ │ Description  │
+      │ Descriptions │ │ Description  │ │ Matching     │
+      └──────┬───────┘ │ & Keywords   │ └──────┬───────┘
+             │         └──────┬───────┘        │
+             └────────────────┼────────────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │   ASP.NET Core API     │
+                 │        (C#)            │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │   Application Logic    │
+                 │                        │
+                 │  Save Information      │
+                 │  Search Processing     │
+                 │  Keyword Matching      │
+                 │  Relationship Creation │
+                 └────────────┬───────────┘
+                              │
+              ┌───────────────┼───────────────┐
+              ▼               ▼               ▼
+       ┌────────────┐  ┌────────────┐  ┌────────────┐
+       │ PostgreSQL │  │ Object     │  │ Redis      │
+       │ Database   │  │ Storage    │  │ Cache      │
+       └────────────┘  └────────────┘  └────────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │   Mapping Engine       │
+                 │       (C#)             │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │ Create Nodes, Clusters │
+                 │ & Relationships        │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │     Cytoscape.js       │
+                 │  Interactive Map UI    │
+                 └────────────┬───────────┘
+                              │
+                              ▼
+                 ┌────────────────────────┐
+                 │   Fischer Visual Map   │
+                 │ Explore Connected Data │
+                 └────────────────────────┘
