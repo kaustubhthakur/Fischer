@@ -1,0 +1,12 @@
+
+**/bin/
+**/obj/
+**/node_modules/
+**/.next/
+**/.git/
+**/.vs/
+**/.idea/
+**/.env
+**/secrets/
+**/*.user
+**/*.log
