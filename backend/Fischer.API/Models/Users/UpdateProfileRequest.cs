@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Fischer.API.Contracts.Users;
+namespace Fischer.API.Models.Users;
 
 public sealed class UpdateProfileRequest
 {

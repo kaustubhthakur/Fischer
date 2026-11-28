@@ -1,11 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Fischer.API.Contracts.Users;
+namespace Fischer.API.Models.Authentication;
 
-public sealed class ChangePasswordRequest
+public sealed class ResetPasswordRequest
 {
     [Required]
-    public string CurrentPassword { get; set; } = string.Empty;
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required]
+    public string Otp { get; set; } = string.Empty;
 
     [Required]
     [MinLength(8)]

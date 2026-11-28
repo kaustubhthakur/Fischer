@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Fischer.API.Contracts.Authentication;
+namespace Fischer.API.Models.Authentication;
 
 public sealed class RegisterRequest
 {

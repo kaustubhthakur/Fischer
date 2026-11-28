@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Fischer.API.Contracts.Authentication;
+namespace Fischer.API.Models.Authentication;
 
-public sealed class ForgotPasswordRequest
+public sealed class ResendEmailOtpRequest
 {
     [Required]
     [EmailAddress]
