@@ -1,25 +1,82 @@
+using System.Security.Claims;
+using Fischer.API.Models.Authentication;
+using Fischer.API.Models.Users;
+using Fischer.Application.Users.Commands;
+using Fischer.Application.Users.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fischer.API.Controllers;
 
 [ApiController]
-[Route("[controller]")]
-public class WeatherForecastController : ControllerBase
+[Authorize]
+[Route("api/[controller]")]
+public sealed class UsersController : ControllerBase
 {
-    private static readonly string[] Summaries =
-    [
-        "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-    ];
+    private readonly IUserService _userService;
 
-    [HttpGet(Name = "GetWeatherForecast")]
-    public IEnumerable<WeatherForecast> Get()
+    public UsersController(IUserService userService)
     {
-        return Enumerable.Range(1, 5).Select(index => new WeatherForecast
-        {
-            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            TemperatureC = Random.Shared.Next(-20, 55),
-            Summary = Summaries[Random.Shared.Next(Summaries.Length)]
-        })
-        .ToArray();
+        _userService = userService;
+    }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMyProfile(
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var result = await _userService.GetProfileAsync(
+            userId,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateMyProfile(
+        [FromBody] UpdateProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var command = new UpdateProfileCommand(
+            userId,
+            request.FullName,
+            request.Username);
+
+        var result = await _userService.UpdateProfileAsync(
+            command,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpPut("me/password")]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var command = new ChangePasswordCommand(
+            userId,
+            request.CurrentPassword,
+            request.NewPassword);
+
+        await _userService.ChangePasswordAsync(
+            command,
+            cancellationToken);
+
+        return NoContent();
     }
 }

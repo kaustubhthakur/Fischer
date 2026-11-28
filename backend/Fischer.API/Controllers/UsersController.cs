@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Fischer.API.Models.Authentication;
 using Fischer.API.Models.Users;
 using Fischer.Application.Users.Commands;
 using Fischer.Application.Users.Services;
