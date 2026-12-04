@@ -1,7 +1,0 @@
-<Solution>
-  <Project Path="Fischer.API/Fischer.API.csproj" />
-  <Project Path="Fischer.Application/Fischer.Application.csproj" />
-  <Project Path="Fischer.Domain/Fischer.Domain.csproj" />
-  <Project Path="Fischer.Infrastructure/Fischer.Infrastructure.csproj" />
-  <Project Path="Fischer.Worker/Fischer.Worker.csproj" />
-</Solution>
