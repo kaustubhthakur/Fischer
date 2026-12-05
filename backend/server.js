@@ -6,7 +6,12 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const http = require("http");
 const helmet = require("helmet");
-const { globalLimiter, authLimiter } = require("./middlewares/rateLimiter");
+
+const {
+  globalLimiter,
+  authLimiter,
+} = require("./middlewares/rateLimiter");
+
 const authRouter = require("./routes/auth");
 const userRouter = require("./routes/users");
 
@@ -25,6 +30,8 @@ if (process.env.TRUST_PROXY === "1") {
   app.set("trust proxy", 1);
 }
 
+app.use(helmet());
+
 app.use(
   cors({
     origin: FRONTEND_URL,
@@ -36,15 +43,16 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());
 
+app.use(globalLimiter);
+app.use("/auth", authLimiter);
+
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "ok",
     service: "fischer-api",
   });
 });
-app.use(helmet());
-app.use(globalLimiter);
-app.use("/auth", authLimiter);
+
 app.use("/auth", authRouter);
 app.use("/user", userRouter);
 
@@ -59,6 +67,12 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      error: "Request payload too large",
+    });
+  }
+
   console.error(err);
 
   res.status(err.status || 500).json({
@@ -70,21 +84,36 @@ app.use((err, req, res, next) => {
 
 const server = http.createServer(app);
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Fischer API running on port ${PORT}`);
 });
 
+let shuttingDown = false;
+
 const shutdown = (signal) => {
+  if (shuttingDown) return;
+
+  shuttingDown = true;
+
   console.log(`${signal} received. Closing server...`);
 
-  server.close((err) => {
+  server.close(async (err) => {
     if (err) {
       console.error("Server shutdown failed:", err);
-      process.exit(1);
+      process.exitCode = 1;
+    } else {
+      console.log("Server closed");
     }
 
-    console.log("Server closed");
-    process.exit(0);
+    const pool = require("./pool");
+    const redis = require("./config/redis");
+
+    await Promise.allSettled([
+      pool.end(),
+      redis.quit(),
+    ]);
+
+    process.exit();
   });
 
   setTimeout(() => {
