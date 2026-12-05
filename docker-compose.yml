@@ -1,4 +1,39 @@
 
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fischer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: fischer
+    volumes:
+      - fischer_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fischer -d fischer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -19,13 +54,17 @@
     env_file:
       - ./backend/.env
     environment:
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
       DB_HOST: postgres
       DB_PORT: 5432
+      DB_POOL_MAX: 2
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
 
 volumes:
+  fischer_postgres_data:
   fischer_redis_data:
