@@ -1,7 +1,4 @@
 const pool = require("../pool");
-
-// chat is only allowed between accepted connections (friends).
-// one user_connections row per pair, so the pair is checked in both directions
 exports.areConnected = async (userId, otherUserId) => {
   const result = await pool.query(
     `
@@ -20,7 +17,6 @@ exports.areConnected = async (userId, otherUserId) => {
   return result.rowCount > 0;
 };
 
-// "is this user one of the two people in the conversation?"
 exports.isParticipant = async (conversationId, userId) => {
   const result = await pool.query(
     `
@@ -34,7 +30,6 @@ exports.isParticipant = async (conversationId, userId) => {
   return result.rowCount > 0;
 };
 
-// finds the 1-to-1 chat between two users, or creates it (same row for A-B and B-A)
 exports.getOrCreateConversation = async (userId, otherUserId) => {
   if (userId === otherUserId) {
     throw new Error("Cannot start a chat with yourself");
@@ -69,7 +64,6 @@ exports.getOrCreateConversation = async (userId, otherUserId) => {
   return existing.rows[0];
 };
 
-// chat list: the other person, last message preview, unread count (capped at 100)
 exports.getUserConversations = async (userId) => {
   const result = await pool.query(
     `

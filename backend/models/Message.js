@@ -1,8 +1,6 @@
 const pool = require("../pool");
-
-// one message can be 1 lakh+ lines (keep in sync with chat.sql)
 const MAX_MESSAGE_LENGTH = 10000000;
-// message lists only carry the first part of a long message; the rest is read with getMessageChunk
+
 const PREVIEW_LENGTH = 2000;
 
 exports.MAX_MESSAGE_LENGTH = MAX_MESSAGE_LENGTH;
@@ -20,10 +18,6 @@ const clean = (body) => {
   return body.trim();
 };
 
-// inserts only if the sender is one of the two people AND they are still connected,
-// and bumps the conversation. After a connection is removed the old messages stay
-// readable, but nobody can send new ones.
-// returns recipient_id so the caller can push the message to the other person live.
 exports.sendMessage = async (conversationId, senderId, body) => {
   body = clean(body);
 
@@ -69,11 +63,10 @@ exports.sendMessage = async (conversationId, senderId, body) => {
     [conversationId, senderId, body]
   );
 
-  return result.rows[0]; // undefined if not in this conversation, or no longer connected
+  return result.rows[0];
 };
 
-// cursor paging (never OFFSET): pass the previous result's next_cursor as `before`
-// stays equally fast on page 1 and on message 100,000
+
 exports.getMessages = async (
   conversationId,
   userId,
@@ -106,7 +99,7 @@ exports.getMessages = async (
     [conversationId, userId, before, limit]
   );
 
-  const messages = result.rows; // newest first, the client reverses for display
+  const messages = result.rows; 
 
   return {
     messages,
@@ -139,7 +132,6 @@ exports.editMessage = async (messageId, userId, body) => {
   return result.rows[0];
 };
 
-// soft delete: the row stays (keeps ordering), the text is wiped
 exports.deleteMessage = async (messageId, userId) => {
   const result = await pool.query(
     `
@@ -154,7 +146,6 @@ exports.deleteMessage = async (messageId, userId) => {
   return result.rows[0];
 };
 
-// reads a long message in pieces: start is 0-based, length in characters
 exports.getMessageChunk = async (messageId, userId, start = 0, length = 100000) => {
   start = Math.max(+start || 0, 0);
   length = Math.min(Math.max(+length || 100000, 1), 500000);
