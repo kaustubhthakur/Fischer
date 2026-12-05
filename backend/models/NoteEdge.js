@@ -9,8 +9,7 @@ const EDGE_FIELDS = `
   created_at
 `;
 
-// finds the notes most similar to a given note, using full-text matching
-// (no embeddings): the note's own keywords become an OR-query against every other note
+
 exports.findSimilarNotes = async (
   noteId,
   userId,
@@ -49,7 +48,6 @@ exports.findSimilarNotes = async (
   return result;
 };
 
-// edges: [{ target_note_id, score, shared_keywords }]
 exports.upsertEdges = async (userId, noteId, edges) => {
   if (!edges.length) return [];
 
@@ -61,7 +59,6 @@ exports.upsertEdges = async (userId, noteId, edges) => {
     const saved = [];
 
     for (const edge of edges) {
-      // always store the smaller id as source
       const [source, target] =
         noteId < edge.target_note_id
           ? [noteId, edge.target_note_id]
@@ -100,7 +97,6 @@ exports.upsertEdges = async (userId, noteId, edges) => {
   }
 };
 
-// every link of the user, used to draw the map and to run clustering
 exports.getUserEdges = async (userId) => {
   const result = await pool.query(
     `
@@ -130,7 +126,6 @@ exports.getNoteEdges = async (noteId, userId) => {
   return result.rows;
 };
 
-// call before recomputing a note's links (after it was edited)
 exports.deleteNoteEdges = async (noteId, userId) => {
   const result = await pool.query(
     `

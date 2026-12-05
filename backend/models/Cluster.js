@@ -1,6 +1,5 @@
 const pool = require("../pool");
 
-// each cluster comes with its notes; only id + title are needed for the map bubbles
 const CLUSTER_QUERY = `
   SELECT
     c.id,
@@ -58,7 +57,6 @@ exports.getUserClusters = async (userId) => {
   return result.rows;
 };
 
-// notes that are not in any cluster yet (shown as grey bubbles)
 exports.getUnclusteredNotes = async (userId) => {
   const result = await pool.query(
     `
@@ -87,7 +85,6 @@ exports.updateClusterLabel = async (id, userId, label) => {
   return result.rows[0];
 };
 
-// moves notes into a cluster (pass clusterId = null to remove them from any cluster)
 exports.assignNotes = async (clusterId, userId, noteIds) => {
   const result = await pool.query(
     `
@@ -116,7 +113,6 @@ exports.deleteEmptyClusters = async (userId) => {
   return result.rows;
 };
 
-// notes in a deleted cluster get cluster_id = NULL (ON DELETE SET NULL)
 exports.deleteCluster = async (id, userId) => {
   const result = await pool.query(
     `DELETE FROM clusters WHERE id = $1 AND user_id = $2 RETURNING id`,
@@ -126,7 +122,6 @@ exports.deleteCluster = async (id, userId) => {
   return result.rows[0];
 };
 
-// wipes all of a user's clusters before the worker rebuilds them
 exports.resetUserClusters = async (userId) => {
   await pool.query(`DELETE FROM clusters WHERE user_id = $1`, [userId]);
 };
