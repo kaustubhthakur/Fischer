@@ -19,6 +19,7 @@ const globalLimiter = rateLimit({
   message: {
     error: "Too many requests. Please try again later.",
   },
+  skip: (req) => req.path === "/health",
 });
 
 const authLimiter = rateLimit({
