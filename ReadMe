@@ -1,6 +1,8 @@
-Fischer – Unified Information Management & Visual Knowledge Mapping Platform
-- Fischer is an information management platform that allows users to store and organize notes, descriptions, documents, images, and folders in one place. 
-  It provides normal search functionality and an interactive visual map that automatically groups related information using keyword matching and description 
+# Fischer – Unified Information Management & Visual Knowledge Mapping Platform
+
+Fischer is an information management platform that allows users to store and organize notes, descriptions, documents, images, and folders in one place.
+
+It provides normal search functionality and an interactive visual map that automatically groups related information using keyword matching and descriptions.
 
 
                  ┌────────────────────────┐
@@ -10,7 +12,7 @@ Fischer – Unified Information Management & Visual Knowledge Mapping Platform
                               │
                               ▼
                  ┌────────────────────────┐
-                 │    Fischer Dashboard  │
+                 │   Fischer Dashboard   │
                  └────────────┬───────────┘
                               │
              ┌────────────────┼────────────────┐
@@ -24,44 +26,59 @@ Fischer – Unified Information Management & Visual Knowledge Mapping Platform
       ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
       │ Notes, Files,│ │ Search by    │ │ Keyword &    │
       │ Images,      │ │ Title,       │ │ Description  │
-      │ Descriptions │ │ Description  │ │ Matching     │
-      └──────┬───────┘ │ & Keywords   │ └──────┬───────┘
-             │         └──────┬───────┘        │
+      │ Folders      │ │ Description  │ │ Matching     │
+      └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
+             │                │                │
              └────────────────┼────────────────┘
                               │
                               ▼
                  ┌────────────────────────┐
-                 │   ASP.NET Core API     │
-                 │        (C#)            │
-                 └────────────┬───────────┘
-                              │
-                              ▼
-                 ┌────────────────────────┐
-                 │   Application Logic    │
+                 │      Express API       │
+                 │       (Node.js)        │
                  │                        │
-                 │  Save Information      │
-                 │  Search Processing     │
-                 │  Keyword Matching      │
-                 │  Relationship Creation │
+                 │ Authentication         │
+                 │ Request Validation     │
+                 │ Application Logic      │
                  └────────────┬───────────┘
                               │
               ┌───────────────┼───────────────┐
               ▼               ▼               ▼
        ┌────────────┐  ┌────────────┐  ┌────────────┐
-       │ PostgreSQL │  │ Object     │  │ Redis      │
-       │ Database   │  │ Storage    │  │ Cache      │
-       └────────────┘  └────────────┘  └────────────┘
-                              │
-                              ▼
+       │ PostgreSQL │  │ Cloudinary │  │   Redis    │
+       │ Database   │  │ File/Image │  │            │
+       │            │  │ Storage    │  │ Rate Limit │
+       │ User Data  │  │            │  │ Job Queue  │
+       │ Information│  │            │  │            │
+       └────────────┘  └────────────┘  └─────┬──────┘
+                                             │
+                                             ▼
+                                  ┌────────────────────┐
+                                  │    BullMQ Queue    │
+                                  │  Background Jobs   │
+                                  └──────────┬─────────┘
+                                             │
+                                             ▼
+                                  ┌────────────────────┐
+                                  │  Document Worker   │
+                                  │    (Node.js)       │
+                                  │                    │
+                                  │ Background Tasks   │
+                                  │ Document Processing│
+                                  │ Job Retry Handling │
+                                  └──────────┬─────────┘
+                                             │
+                                             ▼
+                                  ┌────────────────────┐
+                                  │    PostgreSQL      │
+                                  │  Save Job Results  │
+                                  └────────────────────┘
+
                  ┌────────────────────────┐
-                 │   Mapping Engine       │
-                 │       (C#)             │
-                 └────────────┬───────────┘
-                              │
-                              ▼
-                          ┌────────────────────────┐
-                 │ Create Nodes, Clusters │
-                 │ & Relationships        │
+                 │    Mapping Engine      │
+                 │                        │
+                 │ Keyword Matching       │
+                 │ Relationship Creation  │
+                 │ Node & Cluster Creation│
                  └────────────┬───────────┘
                               │
                               ▼
