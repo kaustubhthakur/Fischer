@@ -1,9 +1,13 @@
+
 const express = require("express");
 
 const router = express.Router();
 
 const verifyToken = require("../middlewares/auth");
-const { upload, uploadToCloudinary } = require("../middlewares/upload");
+const {
+  upload,
+  uploadToCloudinary,
+} = require("../middlewares/upload");
 
 const User = require("../models/User");
 
@@ -11,27 +15,19 @@ const {
   getUser,
   getAllUsers,
   updateUser,
-  completeOnboarding,
 } = require("../controllers/users");
-
 
 router.get("/", verifyToken, getAllUsers);
 
-
 router.get("/:id", verifyToken, getUser);
-
 
 router.patch("/:id", verifyToken, updateUser);
 
-
-router.patch("/:id/onboarding", verifyToken, completeOnboarding);
-
-
 router.put(
-  "/:id/avatar",
+  "/:id/profile-picture",
   verifyToken,
   (req, res, next) => {
-    upload.single("avatar")(req, res, (err) => {
+    upload.single("profile_picture")(req, res, (err) => {
       if (err) {
         return res.status(400).json({
           error: err.message || "Upload failed",
@@ -45,31 +41,27 @@ router.put(
     try {
       const { id } = req.params;
 
-      
       if (String(req.user.id) !== String(id)) {
         return res.status(403).json({
-          error: "You are not authorized to update this user's avatar",
+          error: "You are not authorized to update this profile picture",
         });
       }
 
-     
       if (!req.file) {
         return res.status(400).json({
-          error: "No avatar file was uploaded",
+          error: "No profile picture was uploaded",
         });
       }
 
-     
       const result = await uploadToCloudinary(
         req.file.buffer,
-        "my-app/avatars"
+        "my-app/profile-pictures"
       );
 
-      const avatarUrl = result.secure_url;
+      const profilePictureUrl = result.secure_url;
 
-      
       const user = await User.updateUser(id, {
-        avatar: avatarUrl,
+        profile_picture: profilePictureUrl,
       });
 
       if (!user) {
@@ -80,14 +72,14 @@ router.put(
 
       return res.status(200).json({
         success: true,
-        message: "Avatar uploaded successfully",
+        message: "Profile picture uploaded successfully",
         user,
       });
     } catch (err) {
-      console.error("Upload avatar error:", err);
+      console.error("Upload profile picture error:", err);
 
       return res.status(500).json({
-        error: "Failed to upload avatar",
+        error: "Failed to upload profile picture",
       });
     }
   }

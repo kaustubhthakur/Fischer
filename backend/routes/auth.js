@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const router = express.Router();
@@ -14,10 +15,10 @@ const {
 
 router.post("/register", register);
 router.post("/login", login);
-router.post("/sendOtp", sendOtp);
-router.post("/verifyOtp", verifyOtp);
-router.post("/verifyEmail", verifyEmail);
-router.post("/verifyPhone", verifyPhone);
+router.post("/send-otp", sendOtp);
+router.post("/verify-otp", verifyOtp);
+router.post("/verify-email", verifyEmail);
+router.post("/verify-phone", verifyPhone);
 router.post("/logout", logout);
 
 module.exports = router;
