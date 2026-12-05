@@ -1,42 +1,45 @@
+
 const jwt = require("jsonwebtoken");
 
 const verifyToken = (req, res, next) => {
-
   try {
+    const cookieToken = req.cookies?.access_token;
+    const authorization = req.headers.authorization;
 
-    let token = null;
+    let token = cookieToken;
 
-    if (req.cookies?.access_token) {
+    if (!token && authorization) {
+      const parts = authorization.trim().split(/\s+/);
 
-      token = req.cookies.access_token;
-    }
+      if (
+        parts.length !== 2 ||
+        parts[0].toLowerCase() !== "bearer" ||
+        !parts[1]
+      ) {
+        return res.status(401).json({
+          error: "Invalid authorization header",
+        });
+      }
 
-    else if (req.headers.authorization) {
-
-      token =
-        req.headers.authorization.split(" ")[1];
+      token = parts[1];
     }
 
     if (!token) {
-
       return res.status(401).json({
-        error: "You are not logged in"
+        error: "You are not logged in",
       });
     }
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
     req.user = decoded;
 
     next();
-
   } catch (err) {
-
     return res.status(401).json({
-      error: "Session expired or invalid token"
+      error: "Session expired or invalid token",
     });
   }
 };
