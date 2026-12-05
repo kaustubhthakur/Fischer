@@ -6,8 +6,8 @@
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node server.js",
-    "worker:documents": "node workers/documentWorker.js",
+    "start": "nodemon server.js",
+    "worker:documents": "nodemon workers/documentWorker.js",
     "test": "node --test"
   },
   "dependencies": {

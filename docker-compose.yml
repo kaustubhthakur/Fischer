@@ -4,11 +4,19 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
     env_file:
       - ./backend/.env
     environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_USER: fischer
       DB_HOST: postgres
+      DB_NAME: fischer
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
       DB_PORT: 5432
+      DB_POOL_MAX: 5
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
@@ -18,13 +26,23 @@ services:
         condition: service_healthy
     ports:
       - "5000:5000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: fischer
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
       POSTGRES_DB: fischer
     volumes:
       - fischer_postgres_data:/var/lib/postgresql/data
@@ -50,11 +68,17 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
     command: ["node", "workers/documentWorker.js"]
     env_file:
       - ./backend/.env
     environment:
+      NODE_ENV: production
+      DB_USER: fischer
       DB_HOST: postgres
+      DB_NAME: fischer
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in root .env}
       DB_PORT: 5432
       DB_POOL_MAX: 2
       REDIS_HOST: redis
