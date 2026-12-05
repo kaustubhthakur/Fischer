@@ -1,7 +1,5 @@
 const pool = require("../pool");
-
-const MAX_FILES = 5;
-exports.MAX_FILES = MAX_FILES;
+const { MAX_FILES } = require("./noteFile.model");
 
 const NOTE_QUERY = `
   SELECT
@@ -9,6 +7,7 @@ const NOTE_QUERY = `
     n.user_id,
     n.title,
     n.description,
+    n.cluster_id,
     n.created_at,
     n.updated_at,
     COALESCE(
@@ -149,51 +148,6 @@ exports.updateNote = async (id, userId, { title, description }) => {
   if (!result.rows[0]) return undefined;
 
   return exports.getNote(id, userId);
-};
-
-exports.addNoteFiles = async (id, userId, files) => {
-  const note = await exports.getNote(id, userId);
-  if (!note) return undefined;
-
-  if (note.files.length + files.length > MAX_FILES) {
-    throw new Error(`A note can have at most ${MAX_FILES} files`);
-  }
-
-  const client = await pool.connect();
-
-  try {
-    await client.query("BEGIN");
-
-    for (const file of files) {
-      await insertFile(client, id, file);
-    }
-
-    await client.query("COMMIT");
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  } finally {
-    client.release();
-  }
-
-  return exports.getNote(id, userId);
-};
-
-exports.removeNoteFile = async (noteId, fileId, userId) => {
-  const result = await pool.query(
-    `
-    DELETE FROM note_files f
-    USING notes n
-    WHERE f.id = $1
-      AND f.note_id = $2
-      AND n.id = f.note_id
-      AND n.user_id = $3
-    RETURNING f.*
-    `,
-    [fileId, noteId, userId]
-  );
-
-  return result.rows[0];
 };
 
 exports.deleteNote = async (id, userId) => {
