@@ -5,7 +5,8 @@ const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const http = require("http");
-
+const helmet = require("helmet");
+const { globalLimiter, authLimiter } = require("./middlewares/rateLimiter");
 const authRouter = require("./routes/auth");
 const userRouter = require("./routes/users");
 
@@ -41,7 +42,9 @@ app.get("/health", (req, res) => {
     service: "fischer-api",
   });
 });
-
+app.use(helmet());
+app.use(globalLimiter);
+app.use("/auth", authLimiter);
 app.use("/auth", authRouter);
 app.use("/user", userRouter);
 
