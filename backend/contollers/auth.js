@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
@@ -47,19 +48,63 @@ const register = async (req, res) => {
   try {
     const {
       username,
+      name,
       email,
       password,
       phone,
+      occupation,
+      organization,
+      profile_picture,
     } = req.body;
 
-    if (!username || !email || !password) {
+    if (
+      !username ||
+      !name ||
+      !email ||
+      !password ||
+      !occupation
+    ) {
       return res.status(400).json({
-        error: "Username, email and password are required",
+        error:
+          "Username, name, email, password and occupation are required",
       });
     }
 
+    if (
+      typeof username !== "string" ||
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof occupation !== "string"
+    ) {
+      return res.status(400).json({
+        error: "Invalid registration data",
+      });
+    }
+
+    if (
+      !username.trim() ||
+      !name.trim() ||
+      !email.trim() ||
+      !password ||
+      !occupation.trim()
+    ) {
+      return res.status(400).json({
+        error: "Required fields cannot be empty",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        error: "Password must be at least 8 characters",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedUsername = username.trim();
+
     const existingEmail =
-      await User.findUserByEmail(email);
+      await User.findUserByEmail(normalizedEmail);
 
     if (existingEmail) {
       return res.status(400).json({
@@ -68,7 +113,7 @@ const register = async (req, res) => {
     }
 
     const existingUsername =
-      await User.findUserByUsername(username);
+      await User.findUserByUsername(normalizedUsername);
 
     if (existingUsername) {
       return res.status(400).json({
@@ -91,22 +136,26 @@ const register = async (req, res) => {
       await bcrypt.hash(password, 10);
 
     const user = await User.createUser({
-      username,
-      email,
+      username: normalizedUsername,
+      name: name.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      phone,
+      phone: phone || null,
+      occupation: occupation.trim(),
+      organization: organization?.trim() || null,
+      profile_picture: profile_picture || null,
     });
 
     return res.status(201).json({
       success: true,
-      message: "User created successfully",
+      message: "User registered successfully",
       user,
     });
   } catch (err) {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "Registration failed",
     });
   }
 };
@@ -125,7 +174,7 @@ const login = async (req, res) => {
     }
 
     const user =
-      await User.findUserByEmail(email);
+      await User.findUserByEmail(email.trim().toLowerCase());
 
     if (!user) {
       return res.status(400).json({
@@ -134,10 +183,7 @@ const login = async (req, res) => {
     }
 
     const valid =
-      await bcrypt.compare(
-        password,
-        user.password
-      );
+      await bcrypt.compare(password, user.password);
 
     if (!valid) {
       return res.status(400).json({
@@ -148,21 +194,14 @@ const login = async (req, res) => {
     const method = "email";
 
     const canResend =
-      await User.canResendOtp(
-        user.id,
-        method
-      );
+      await User.canResendOtp(user.id, method);
 
     if (!canResend) {
       const retryAfter =
-        await User.getResendTime(
-          user.id,
-          method
-        );
+        await User.getResendTime(user.id, method);
 
       return res.status(429).json({
-        error:
-          "Please wait before requesting another OTP",
+        error: "Please wait before requesting another OTP",
         retryAfter,
       });
     }
@@ -173,14 +212,9 @@ const login = async (req, res) => {
       await bcrypt.hash(otp, 10);
 
     const expiresAt =
-      new Date(
-        Date.now() + 5 * 60 * 1000
-      );
+      new Date(Date.now() + 5 * 60 * 1000);
 
-    await User.deleteOtp(
-      user.id,
-      method
-    );
+    await User.deleteOtp(user.id, method);
 
     await User.saveOtp(
       user.id,
@@ -205,7 +239,7 @@ const login = async (req, res) => {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "Login failed",
     });
   }
 };
@@ -250,22 +284,21 @@ const sendOtp = async (req, res) => {
       });
     }
 
+    if (method === "phone") {
+      return res.status(501).json({
+        error: "Phone OTP service not configured",
+      });
+    }
+
     const canResend =
-      await User.canResendOtp(
-        userId,
-        method
-      );
+      await User.canResendOtp(userId, method);
 
     if (!canResend) {
       const retryAfter =
-        await User.getResendTime(
-          userId,
-          method
-        );
+        await User.getResendTime(userId, method);
 
       return res.status(429).json({
-        error:
-          "Please wait before requesting another OTP",
+        error: "Please wait before requesting another OTP",
         retryAfter,
       });
     }
@@ -276,14 +309,9 @@ const sendOtp = async (req, res) => {
       await bcrypt.hash(otp, 10);
 
     const expiresAt =
-      new Date(
-        Date.now() + 5 * 60 * 1000
-      );
+      new Date(Date.now() + 5 * 60 * 1000);
 
-    await User.deleteOtp(
-      userId,
-      method
-    );
+    await User.deleteOtp(userId, method);
 
     await User.saveOtp(
       userId,
@@ -292,17 +320,11 @@ const sendOtp = async (req, res) => {
       method
     );
 
-    if (method === "email") {
-      await sendEmail(
-        user.email,
-        otp,
-        "Verification OTP"
-      );
-    } else {
-      return res.status(501).json({
-        error: "Phone OTP service not configured",
-      });
-    }
+    await sendEmail(
+      user.email,
+      otp,
+      "Verification OTP"
+    );
 
     return res.status(200).json({
       success: true,
@@ -314,7 +336,7 @@ const sendOtp = async (req, res) => {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "Failed to send OTP",
     });
   }
 };
@@ -340,10 +362,7 @@ const verifyOtp = async (req, res) => {
     }
 
     const record =
-      await User.getLatestOtp(
-        userId,
-        method
-      );
+      await User.getLatestOtp(userId, method);
 
     if (!record) {
       return res.status(400).json({
@@ -351,14 +370,8 @@ const verifyOtp = async (req, res) => {
       });
     }
 
-    if (
-      new Date() >
-      new Date(record.expires_at)
-    ) {
-      await User.deleteOtp(
-        userId,
-        method
-      );
+    if (new Date() > new Date(record.expires_at)) {
+      await User.deleteOtp(userId, method);
 
       return res.status(400).json({
         error: "OTP expired",
@@ -366,10 +379,7 @@ const verifyOtp = async (req, res) => {
     }
 
     const validOtp =
-      await bcrypt.compare(
-        otp,
-        record.otp
-      );
+      await bcrypt.compare(otp, record.otp);
 
     if (!validOtp) {
       return res.status(400).json({
@@ -386,36 +396,31 @@ const verifyOtp = async (req, res) => {
       });
     }
 
-    await User.deleteOtp(
-      userId,
-      method
-    );
+    await User.deleteOtp(userId, method);
 
-    const token =
-      generateToken(user);
+    const updatedUser =
+      method === "email"
+        ? await User.verifyEmail(userId)
+        : await User.verifyPhone(userId);
+
+    const token = generateToken(user);
 
     const {
       password,
       ...userData
-    } = user;
+    } = updatedUser;
 
     return res
       .cookie("access_token", token, {
         httpOnly: true,
-        secure:
-          process.env.NODE_ENV === "production",
+        secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge:
-          7 *
-          24 *
-          60 *
-          60 *
-          1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
       })
       .status(200)
       .json({
         success: true,
-        message: "Logged in successfully",
+        message: "OTP verified successfully",
         token,
         user: userData,
       });
@@ -423,7 +428,7 @@ const verifyOtp = async (req, res) => {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "OTP verification failed",
     });
   }
 };
@@ -456,7 +461,7 @@ const verifyEmail = async (req, res) => {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "Email verification failed",
     });
   }
 };
@@ -489,7 +494,7 @@ const verifyPhone = async (req, res) => {
     console.error(err);
 
     return res.status(500).json({
-      error: err.message,
+      error: "Phone verification failed",
     });
   }
 };
@@ -498,8 +503,7 @@ const logout = (req, res) => {
   return res
     .clearCookie("access_token", {
       httpOnly: true,
-      secure:
-        process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
     })
     .status(200)
