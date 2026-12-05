@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -42,15 +43,16 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());
 
-app.use(globalLimiter);
-app.use("/auth", authLimiter);
-
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "ok",
     service: "fischer-api",
   });
 });
+
+app.use(globalLimiter);
+
+app.use("/auth", authLimiter);
 
 app.use("/auth", authRouter);
 app.use("/user", userRouter);
@@ -75,9 +77,10 @@ app.use((err, req, res, next) => {
   console.error(err);
 
   res.status(err.status || 500).json({
-    error: err.status && err.status < 500
-      ? err.message
-      : "Internal server error",
+    error:
+      err.status && err.status < 500
+        ? err.message
+        : "Internal server error",
   });
 });
 
@@ -96,29 +99,36 @@ const shutdown = (signal) => {
 
   console.log(`${signal} received. Closing server...`);
 
+  const forceExit = setTimeout(() => {
+    console.error("Forced shutdown");
+    process.exit(1);
+  }, 10000);
+
+  forceExit.unref();
+
   server.close(async (err) => {
     if (err) {
       console.error("Server shutdown failed:", err);
       process.exitCode = 1;
-    } else {
-      console.log("Server closed");
     }
 
     const pool = require("./pool");
     const redis = require("./config/redis");
 
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       pool.end(),
       redis.quit(),
     ]);
 
-    process.exit();
-  });
+    for (const result of results) {
+      if (result.status === "rejected") {
+        console.error("Shutdown resource error:", result.reason);
+        process.exitCode = 1;
+      }
+    }
 
-  setTimeout(() => {
-    console.error("Forced shutdown");
-    process.exit(1);
-  }, 10000).unref();
+    clearTimeout(forceExit);
+  });
 };
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
