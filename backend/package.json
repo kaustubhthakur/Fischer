@@ -1,15 +1,15 @@
+
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "Fischer backend API",
+  "main": "server.js",
   "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "worker:documents": "node workers/documentWorker.js",
+    "test": "node --test"
+  },
   "dependencies": {
     "bullmq": "^6.7.12",
     "cloudinary": "^2.11.0",
