@@ -1,7 +1,7 @@
 
-const { Pool } = require("pg");
-
 require("dotenv").config();
+
+const { Pool } = require("pg");
 
 const pool = new Pool({
   user: process.env.DB_USER || "fischer",
@@ -12,10 +12,12 @@ const pool = new Pool({
   max: Number(process.env.DB_POOL_MAX || 5),
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
+  statement_timeout: 15000,
+  application_name: "fischer-api",
 });
 
 pool.on("error", (error) => {
-  console.error("Unexpected PostgreSQL pool error:", error);
+  console.error("Unexpected PostgreSQL pool error:", error.message);
 });
 
 module.exports = pool;
