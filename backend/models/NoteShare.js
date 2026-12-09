@@ -4,7 +4,6 @@ const pool = require("../pool");
 const PERMISSIONS = ["view", "edit"];
 exports.PERMISSIONS = PERMISSIONS;
 
-// If true, notes can only be shared with accepted connections
 const REQUIRE_CONNECTION = process.env.SHARE_REQUIRES_CONNECTION === "true";
 
 const PUBLIC_USER_FIELDS = `
@@ -25,7 +24,6 @@ const ownsNote = async (noteId, userId) => {
   return result.rowCount > 0;
 };
 
-// user_connections is directional, so check both directions
 const areConnected = async (a, b) => {
   const result = await pool.query(
     `
@@ -43,8 +41,6 @@ const areConnected = async (a, b) => {
 
   return result.rowCount > 0;
 };
-
-// Resolve the recipient by id, username or email. Returns public fields only.
 const findTarget = async ({ user_id, username, email }) => {
   let result;
 
@@ -70,11 +66,7 @@ const findTarget = async ({ user_id, username, email }) => {
   return result.rows[0];
 };
 
-/* ---------- share with Fischer users ---------- */
 
-// Returns undefined if ownerId doesn't own the note.
-// Throws on invalid permission, unknown user, self-share, or (optionally)
-// when the target isn't a connection.
 exports.shareWithUser = async (noteId, ownerId, target, permission = "view") => {
   if (!PERMISSIONS.includes(permission)) {
     throw new Error(`Permission must be one of: ${PERMISSIONS.join(", ")}`);
@@ -123,10 +115,6 @@ exports.listShares = async (noteId, ownerId) => {
   return result.rows;
 };
 
-// People the owner can pick in the share dialog.
-// Empty query -> accepted connections only.
-// With a query -> username/name prefix search (connections first),
-// restricted to connections if SHARE_REQUIRES_CONNECTION is on.
 exports.searchShareTargets = async (userId, query = "") => {
   const q = String(query).trim().replace(/[\\%_]/g, "\\$&");
 
@@ -156,7 +144,6 @@ exports.searchShareTargets = async (userId, query = "") => {
   );
 };
 
-// Owner removes someone's access
 exports.removeShare = async (noteId, ownerId, sharedWithUserId) => {
   const result = await pool.query(
     `
@@ -174,7 +161,6 @@ exports.removeShare = async (noteId, ownerId, sharedWithUserId) => {
   return result.rows[0];
 };
 
-// Recipient removes a note from their own "shared with me" list
 exports.leaveShare = async (noteId, userId) => {
   const result = await pool.query(
     `
@@ -188,11 +174,9 @@ exports.leaveShare = async (noteId, userId) => {
   return result.rows[0];
 };
 
-/* ---------- public link (WhatsApp, Telegram, email, copy link...) ---------- */
 
 const newToken = () => crypto.randomBytes(24).toString("base64url");
 
-// Idempotent: keeps the existing token if the link is already enabled
 exports.enableLink = async (noteId, ownerId) => {
   const result = await pool.query(
     `
@@ -221,7 +205,6 @@ exports.disableLink = async (noteId, ownerId) => {
   return result.rows[0];
 };
 
-// Issues a fresh token, which invalidates the old link
 exports.regenerateLink = async (noteId, ownerId) => {
   const result = await pool.query(
     `
