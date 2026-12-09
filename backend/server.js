@@ -87,7 +87,7 @@ app.use((err, req, res, next) => {
 const server = http.createServer(app);
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Fischer API running on port ${PORT}`);
+  console.log(`Fischer API running on port ${PORT}...`);
 });
 
 let shuttingDown = false;
