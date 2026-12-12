@@ -19,6 +19,7 @@ const noteFileRouter = require("./routes/noteFile");
 const noteShareRouter = require("./routes/noteShare");
 const noteEdgeRouter = require("./routes/noteEdge");
 const clusterRouter = require("./routes/cluster");
+const noteLinkRouter = require("./routes/noteLink");
 
 const app = express();
 
@@ -108,9 +109,9 @@ app.use("/notes", verifyToken, [
   noteFileRouter,
   noteShareRouter,
   noteEdgeRouter,
+  noteLinkRouter,
   noteRouter,
 ]);
-
 app.use("/clusters", clusterRouter);
 
 app.use((req, res) => {
