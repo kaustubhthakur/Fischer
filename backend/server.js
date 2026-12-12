@@ -16,7 +16,7 @@ const authRouter = require("./routes/auth");
 const userRouter = require("./routes/users");
 const noteRouter = require("./routes/notes")
 const noteFileRouter = require("./routes/noteFile");
-
+const noteShareRouter = require("./routes/noteShare");
 const PORT = process.env.PORT || 8081;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
@@ -60,6 +60,7 @@ app.use("/auth", authRouter);
 app.use("/user", userRouter);
 app.use("/notes",noteRouter)
 app.use("/notes", noteFileRouter);
+app.use("/notes", noteShareRouter);
 
 app.use((req, res) => {
   res.status(404).json({
