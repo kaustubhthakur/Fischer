@@ -18,7 +18,7 @@ const noteRouter = require("./routes/notes")
 const noteFileRouter = require("./routes/noteFile");
 const noteShareRouter = require("./routes/noteShare");
 const noteEdgeRouter = require("./routes/noteEdge");
-
+const clusterRouter = require("./routes/cluster");
 const PORT = process.env.PORT || 8081;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
@@ -64,7 +64,7 @@ app.use("/notes",noteRouter)
 app.use("/notes", noteFileRouter);
 app.use("/notes", noteShareRouter);
 app.use("/notes", noteEdgeRouter);
-
+app.use("/clusters", clusterRouter);
 app.use((req, res) => {
   res.status(404).json({
     error: "Route not found",
