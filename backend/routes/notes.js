@@ -2,7 +2,7 @@ const express = require("express");
 const verifyToken = require("../middleware/verifyToken");
 const { upload } = require("../middleware/noteUpload");
 const { MAX_FILES } = require("../models/noteFile.model");
-const controller = require("../controllers/note.controller");
+const controller = require("../controllers/notes");
 
 const router = express.Router();
 

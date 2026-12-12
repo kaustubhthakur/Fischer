@@ -1,6 +1,6 @@
 const express = require("express");
 const verifyToken = require("../middlewares/verifyToken");
-const controller = require("../controllers/noteEdge.controller");
+const controller = require("../controllers/noteEdge");
 
 const router = express.Router();
 

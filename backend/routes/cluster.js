@@ -1,6 +1,6 @@
 const express = require("express");
 const verifyToken = require("../middlewares/verifyToken");
-const controller = require("../controllers/cluster.controller");
+const controller = require("../controllers/cluster");
 
 const router = express.Router();
 
