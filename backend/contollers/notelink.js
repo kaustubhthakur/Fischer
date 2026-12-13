@@ -14,7 +14,7 @@ const handleError = (err, res, next) => {
   if (err.code === "22P02") {
     return res.status(404).json({ error: "Not found" });
   }
-
+6
   if (err instanceof Error && !err.code && !err.http_code) {
     return res.status(400).json({ error: err.message });
   }

@@ -2,6 +2,7 @@ const noteModel = require("../models/note.model");
 const noteFileModel = require("../models/noteFile.model");
 const noteEdgeModel = require("../models/noteEdge.model");
 const clusterModel = require("../models/cluster.model");
+const NoteLink = require("../models/NoteLink");
 const { uploadBuffer, deleteAsset } = require("../utils/cloudinaryUpload");
 
 const API_URL = process.env.API_URL;
@@ -103,6 +104,8 @@ exports.createNote = handle(async (req, res) => {
       files: uploaded,
     });
 
+    await NoteLink.syncNote(note, req.user.id);
+
     reindex(note.id, req.user.id);
     res.status(201).json(present(note));
   } catch (err) {
@@ -143,6 +146,10 @@ exports.updateNote = handle(async (req, res) => {
 
   const ownerId =
     note.access === "owner" ? req.user.id : await noteModel.getOwnerId(note.id);
+
+  if (title !== undefined || description !== undefined) {
+    await NoteLink.syncNote(note, ownerId);
+  }
 
   reindex(note.id, ownerId);
   res.json(present(note));
