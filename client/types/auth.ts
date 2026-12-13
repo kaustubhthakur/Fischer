@@ -35,3 +35,11 @@ export interface VerifyOtpResponse {
   message: string;
   user: User;
 }
+
+export interface UpdateProfileInput {
+  username: string;
+  name: string;
+  phone: string | null;
+  occupation: string;
+  organization: string | null;
+}

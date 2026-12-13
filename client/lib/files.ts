@@ -35,3 +35,18 @@ export function formatBytes(bytes: number | null) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+export const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const AVATAR_ACCEPT = AVATAR_TYPES.join(",");
+
+export function validateAvatar(file: File): string | null {
+  if (!AVATAR_TYPES.includes(file.type)) {
+    return "Only JPEG, PNG and WebP images are allowed";
+  }
+
+  if (file.size > MAX_FILE_BYTES) {
+    return "The image must be smaller than 5 MB";
+  }
+
+  return null;
+}
