@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
+import { Avatar } from "@/components/profile/Avatar";
 
 const links = [
   { href: "/notes", label: "Notes" },
@@ -44,7 +45,12 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-3 text-sm">
-          <span className="hidden text-gray-600 sm:inline">{user?.name}</span>
+          {user && (
+            <Link href="/profile" className="flex items-center gap-2" aria-label="Your profile">
+              <Avatar user={user} size={32} />
+              <span className="hidden text-gray-700 sm:inline">{user.name}</span>
+            </Link>
+          )}
           <button
             onClick={handleLogout}
             className="rounded-lg border border-gray-300 px-3 py-1.5 hover:bg-gray-100"
