@@ -11,18 +11,15 @@ export interface ShareUser {
   organization: string | null;
 }
 
-/** A person a note is shared with (GET /:id/shares). */
 export interface NoteShare extends ShareUser {
   permission: SharePermission;
   shared_at: string;
 }
 
-/** A search result (GET /share-targets). */
 export interface ShareTarget extends ShareUser {
   is_connection: boolean;
 }
 
-/** Response of the link endpoints. */
 export interface LinkPayload {
   share_token: string;
   share_url: string;
